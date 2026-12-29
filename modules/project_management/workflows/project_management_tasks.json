@@ -1,0 +1,73 @@
+{
+    "slug": "project_management_project_management_tasks_workflow",
+    "name_en": "Task Approval",
+    "name_ar": "اعتماد المهمة",
+    "description_en": "Approve or reject a new project task.",
+    "description_ar": "اعتماد مهمة المشروع الجديدة أو رفضها.",
+    "module": "project_management",
+    "definition": {
+        "name": "Task Approval",
+        "description": "Approve or reject a new project task.",
+        "trigger": "business.record.created",
+        "start_step": "start",
+        "steps": {
+            "start": {
+                "type": "start",
+                "title_en": "Start",
+                "title_ar": "بداية",
+                "transitions": [
+                    {
+                        "to": "approval",
+                        "on": "complete",
+                        "label": ""
+                    }
+                ]
+            },
+            "approval": {
+                "type": "approval",
+                "title_en": "Task Approval",
+                "title_ar": "اعتماد المهمة",
+                "assignee": {
+                    "type": "user",
+                    "value": "1",
+                    "fallback": "escalate_admin"
+                },
+                "completion": {
+                    "policy": "all",
+                    "min_approvals": 1
+                },
+                "due": 24,
+                "transitions": [
+                    {
+                        "to": "approved",
+                        "on": "approve",
+                        "label": ""
+                    },
+                    {
+                        "to": "rejected",
+                        "on": "reject",
+                        "label": ""
+                    }
+                ]
+            },
+            "approved": {
+                "type": "end",
+                "title_en": "Approved",
+                "title_ar": "معتمد",
+                "outcome": "completed"
+            },
+            "rejected": {
+                "type": "end",
+                "title_en": "Rejected",
+                "title_ar": "مرفوض",
+                "outcome": "rejected"
+            }
+        }
+    },
+    "triggers": [
+        {
+            "event": "business.record.created",
+            "filters": "{\"op\":\"and\",\"rules\":[{\"field\":\"module\",\"operator\":\"eq\",\"value\":\"project_management\"},{\"field\":\"entity\",\"operator\":\"eq\",\"value\":\"project_management_tasks\"}]}"
+        }
+    ]
+}

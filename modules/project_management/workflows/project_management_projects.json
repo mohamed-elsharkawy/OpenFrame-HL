@@ -1,0 +1,105 @@
+{
+    "slug": "project_management_project_management_projects_workflow",
+    "name_en": "Project Approval",
+    "name_ar": "اعتماد المشروع",
+    "description_en": "Review a new project, then approve or reject it.",
+    "description_ar": "مراجعة المشروع الجديد ثم اعتماده أو رفضه.",
+    "module": "project_management",
+    "definition": {
+        "name": "Project Approval",
+        "description": "Review a new project, then approve or reject it.",
+        "trigger": "business.record.created",
+        "start_step": "start",
+        "steps": {
+            "start": {
+                "type": "start",
+                "title_en": "Start",
+                "title_ar": "بداية",
+                "transitions": [
+                    {
+                        "to": "review",
+                        "on": "complete",
+                        "label": ""
+                    }
+                ]
+            },
+            "review": {
+                "type": "review",
+                "title_en": "Project Review",
+                "title_ar": "مراجعة المشروع",
+                "assignee": {
+                    "type": "user",
+                    "value": "1",
+                    "fallback": "escalate_admin"
+                },
+                "completion": {
+                    "policy": "all",
+                    "min_approvals": 1
+                },
+                "due": 24,
+                "transitions": [
+                    {
+                        "to": "approval",
+                        "on": "approve",
+                        "label": ""
+                    },
+                    {
+                        "to": "rejected",
+                        "on": "reject",
+                        "label": ""
+                    }
+                ]
+            },
+            "approval": {
+                "type": "approval",
+                "title_en": "Management Approval",
+                "title_ar": "اعتماد الإدارة",
+                "assignee": {
+                    "type": "user",
+                    "value": "1",
+                    "fallback": "escalate_admin"
+                },
+                "completion": {
+                    "policy": "all",
+                    "min_approvals": 1
+                },
+                "due": 48,
+                "transitions": [
+                    {
+                        "to": "approved",
+                        "on": "approve",
+                        "label": ""
+                    },
+                    {
+                        "to": "review",
+                        "on": "return",
+                        "label": ""
+                    },
+                    {
+                        "to": "rejected",
+                        "on": "reject",
+                        "label": ""
+                    }
+                ]
+            },
+            "approved": {
+                "type": "end",
+                "title_en": "Approved",
+                "title_ar": "معتمد",
+                "outcome": "completed"
+            },
+            "rejected": {
+                "type": "end",
+                "title_en": "Rejected",
+                "title_ar": "مرفوض",
+                "outcome": "rejected"
+            }
+        }
+    },
+    "triggers": [
+        {
+            "event": "business.record.created",
+            "filters": "{\"op\":\"and\",\"rules\":[{\"field\":\"module\",\"operator\":\"eq\",\"value\":\"project_management\"},{\"field\":\"entity\",\"operator\":\"eq\",\"value\":\"project_management_projects\"}]}"
+        }
+    ]
+}
